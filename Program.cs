@@ -38,9 +38,7 @@ var app = builder.Build();
 using (var scope = app.Services.CreateScope())
 {
     var sp = scope.ServiceProvider;
-    // Set Database:AutoMigrate=false when you apply the SQL schema script yourself (recommended on IIS/production)
-    if (builder.Configuration.GetValue<bool?>("Database:AutoMigrate") ?? true)
-        sp.GetRequiredService<AppDbContext>().Database.Migrate();
+    sp.GetRequiredService<AppDbContext>().Database.Migrate();
 
     var roles = sp.GetRequiredService<RoleManager<IdentityRole>>();
     foreach (var r in new[] { "Admin", "User" })
