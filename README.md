@@ -34,3 +34,22 @@ active/inactive modules, AMC contracts, hosting type (InHouse / CAMS VPS) and co
 
 ## Ideas to extend
 CSV/Excel export, e-mail alerts for AMC expiry, per-customer file attachments, role for read-only users.
+
+## Deploy on IIS with your own SQL Server database
+1. In SSMS create an empty database (e.g. `CustomerRegistry`) and a login/user for the app.
+2. On your dev machine: `dotnet ef migrations add InitialCreate` then
+   `dotnet ef migrations script --idempotent -o schema.sql` and run `schema.sql` against the new database.
+3. Create `appsettings.Production.json` next to the published app:
+   ```json
+   {
+     "ConnectionStrings": { "Default": "Server=YOUR_SERVER,PORT;Database=CustomerRegistry;User Id=appuser;Password=***;TrustServerCertificate=True" },
+     "Database": { "AutoMigrate": false },
+     "DataProtection": { "KeyPath": "C:\\CustomerRegistryKeys" },
+     "Seed": { "AdminEmail": "you@company.com", "AdminPassword": "a-strong-password" }
+   }
+   ```
+4. Install the **.NET 8 Hosting Bundle** on the IIS server (then `iisreset`).
+5. `dotnet publish -c Release -o C:\inetpub\CustomerRegistry`
+6. IIS: new site -> physical path above, app pool **.NET CLR version = No Managed Code**, HTTPS binding with a certificate.
+7. Give the app pool identity (`IIS AppPool\<pool name>`) Modify rights on the key folder (and Read on the site folder).
+8. Browse the site, log in with the seed admin, then remove/blank `Seed` values.
